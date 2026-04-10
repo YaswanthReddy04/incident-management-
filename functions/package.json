@@ -1,0 +1,13 @@
+{
+  "name": "functions",
+  "private": true,
+  "description": "Firebase Functions for Incidental ChatOps proxy",
+  "engines": {
+    "node": "22"
+  },
+  "dependencies": {
+    "@google/genai": "^1.48.0",
+    "firebase-functions": "^4.9.0",
+    "node-fetch": "^2.6.7"
+  }
+}

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Google AI Studio App</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <script type="module">
+  import { signup, login } from "./auth.js";
+
+  window.signupUser = () => {
+    const email = document.getElementById("email").value;
+    const pass = document.getElementById("password").value;
+    signup(email, pass);
+  };
+
+  window.loginUser = () => {
+    const email = document.getElementById("email").value;
+    const pass = document.getElementById("password").value;
+    login(email, pass);
+  };
+</script>
+<input type="email" id="email" placeholder="Email">
+<input type="password" id="password" placeholder="Password">
+
+<button onclick="signupUser()">Signup</button>
+<button onclick="loginUser()">Login</button>
+  </body>
+</html>
+
