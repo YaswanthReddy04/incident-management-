@@ -11,7 +11,7 @@ app.post("/chat", async (req, res) => {
     const userMessage = req.body.message;
 
     const response = await fetch(
-     "https://generativelanguage.googleapis.com/v1/models/gemini-pro:generateContent?key=AIzaSyCaOllw5GiVSnuEkfAhOkPfiyteCAjSEe0",
+      "https://generativelanguage.googleapis.com/v1/models/gemini-pro:generateContent?key=AIzaSyCaOllw5GiVSnuEkfAhOkPfiyteCAjSEe0",
       {
         method: "POST",
         headers: {
@@ -35,4 +35,6 @@ app.post("/chat", async (req, res) => {
   }
 });
 
-app.listen(3000, () => console.log("Server running"));
+// ✅ FIXED PORT (important for Render)
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log("Server running on " + PORT));
