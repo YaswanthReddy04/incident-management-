@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Send, Bot, User, Loader2, Sparkles, Terminal, Shield, AlertTriangle, CheckCircle2, Info } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { ChatMessage, Incident } from '../types';
@@ -17,7 +17,7 @@ export default function ChatOps({ incidents }: ChatOpsProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
   useEffect(() => {
@@ -28,7 +28,7 @@ export default function ChatOps({ incidents }: ChatOpsProps) {
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const msgs = snapshot.docs.map(doc => ({
+      const msgs = snapshot.docs.map((doc) => ({
         id: doc.id,
         ...doc.data(),
         createdAt: doc.data().createdAt?.toDate() || new Date(),
@@ -44,7 +44,7 @@ export default function ChatOps({ incidents }: ChatOpsProps) {
     scrollToBottom();
   }, [messages]);
 
-  const handleSend = async (e: React.FormEvent) => {
+  const handleSend = async (e: any) => {
     e.preventDefault();
     if (!input.trim() || isLoading || !auth.currentUser) return;
 
@@ -63,20 +63,14 @@ export default function ChatOps({ incidents }: ChatOpsProps) {
       });
 
       // 2. Get AI response from the server proxy.
-      const response = await fetch('/api/chatOps', {
+      const response = await fetch('https://incident-management-e9x7.onrender.com/chat', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          message: userMessage,
-          incidents: incidents.map((i) => ({
-            severity: i.severity,
-            title: i.title,
-            status: i.status,
-            service: i.service,
-          })),
-        }),
+  message: userMessage,
+}),
       });
 
       if (!response.ok) {
@@ -85,7 +79,7 @@ export default function ChatOps({ incidents }: ChatOpsProps) {
       }
 
       const payload = await response.json();
-      const aiText = payload.text || "I'm sorry, I couldn't process that request.";
+      const aiText = payload.reply || "No response from AI";
 
       // 3. Save AI response to Firestore
       await addDoc(collection(db, 'chat_messages'), {
@@ -97,9 +91,8 @@ export default function ChatOps({ incidents }: ChatOpsProps) {
       });
 
     } catch (error) {
-      console.error("Chat error:", error);
+      console.error('Chat error:', error);
       const errorMessage = error instanceof Error ? error.message : String(error);
-      // Add error message to chat
       await addDoc(collection(db, 'chat_messages'), {
         text: `Sorry, I encountered an error while processing your request: ${errorMessage}`,
         sender: 'ai',
@@ -114,7 +107,6 @@ export default function ChatOps({ incidents }: ChatOpsProps) {
 
   return (
     <div className="flex flex-col h-[calc(100vh-12rem)] bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-      {/* Chat Header */}
       <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
         <div className="flex items-center gap-3">
           <div className="p-2 bg-blue-600 rounded-xl text-white shadow-lg shadow-blue-200">
@@ -124,7 +116,7 @@ export default function ChatOps({ incidents }: ChatOpsProps) {
             <h2 className="text-lg font-bold text-slate-900">ChatOps Assistant</h2>
             <div className="flex items-center gap-1.5">
               <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">AI Powered • Online</span>
+              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">AI Powered · Online</span>
             </div>
           </div>
         </div>
@@ -138,7 +130,6 @@ export default function ChatOps({ incidents }: ChatOpsProps) {
         </div>
       </div>
 
-      {/* Messages Area */}
       <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-slate-50/30">
         {messages.length === 0 && (
           <div className="h-full flex flex-col items-center justify-center text-center max-w-sm mx-auto space-y-4">
@@ -152,14 +143,16 @@ export default function ChatOps({ incidents }: ChatOpsProps) {
               </p>
             </div>
             <div className="grid grid-cols-1 gap-2 w-full">
-              <button 
+              <button
+                type="button"
                 onClick={() => setInput("What's the status of the current critical incidents?")}
                 className="text-xs font-bold text-slate-600 bg-white border border-slate-200 py-2 px-4 rounded-xl hover:border-blue-300 hover:text-blue-600 transition-all text-left"
               >
                 "What's the status of critical incidents?"
               </button>
-              <button 
-                onClick={() => setInput("Suggest remediation for database connection issues.")}
+              <button
+                type="button"
+                onClick={() => setInput('Suggest remediation for database connection issues.')}
                 className="text-xs font-bold text-slate-600 bg-white border border-slate-200 py-2 px-4 rounded-xl hover:border-blue-300 hover:text-blue-600 transition-all text-left"
               >
                 "Suggest remediation for DB issues"
@@ -169,22 +162,22 @@ export default function ChatOps({ incidents }: ChatOpsProps) {
         )}
 
         {messages.map((msg) => (
-          <div 
-            key={msg.id} 
+          <div
+            key={msg.id}
             className={cn(
-              "flex gap-4 max-w-[85%]",
-              msg.sender === 'user' ? "ml-auto flex-row-reverse" : "mr-auto"
+              'flex gap-4 max-w-[85%]',
+              msg.sender === 'user' ? 'ml-auto flex-row-reverse' : 'mr-auto'
             )}
           >
             <div className={cn(
-              "w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 shadow-sm",
-              msg.sender === 'user' ? "bg-slate-900 text-white" : "bg-blue-600 text-white"
+              'w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 shadow-sm',
+              msg.sender === 'user' ? 'bg-slate-900 text-white' : 'bg-blue-600 text-white'
             )}>
               {msg.sender === 'user' ? <User className="w-5 h-5" /> : <Bot className="w-5 h-5" />}
             </div>
             <div className={cn(
-              "space-y-1",
-              msg.sender === 'user' ? "text-right" : "text-left"
+              'space-y-1',
+              msg.sender === 'user' ? 'text-right' : 'text-left'
             )}>
               <div className="flex items-center gap-2 px-1">
                 <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">{msg.userName}</span>
@@ -193,10 +186,10 @@ export default function ChatOps({ incidents }: ChatOpsProps) {
                 </span>
               </div>
               <div className={cn(
-                "p-4 rounded-2xl shadow-sm border text-sm leading-relaxed",
-                msg.sender === 'user' 
-                  ? "bg-white border-slate-200 text-slate-800 rounded-tr-none" 
-                  : "bg-blue-600 border-blue-500 text-white rounded-tl-none"
+                'p-4 rounded-2xl shadow-sm border text-sm leading-relaxed',
+                msg.sender === 'user'
+                  ? 'bg-white border-slate-200 text-slate-800 rounded-tr-none'
+                  : 'bg-blue-600 border-blue-500 text-white rounded-tl-none'
               )}>
                 <div className="markdown-body prose prose-sm max-w-none prose-invert">
                   <ReactMarkdown>{msg.text}</ReactMarkdown>
@@ -205,6 +198,7 @@ export default function ChatOps({ incidents }: ChatOpsProps) {
             </div>
           </div>
         ))}
+
         {isLoading && (
           <div className="flex gap-4 mr-auto animate-pulse">
             <div className="w-10 h-10 rounded-2xl bg-blue-100 flex items-center justify-center text-blue-400">
@@ -219,7 +213,6 @@ export default function ChatOps({ incidents }: ChatOpsProps) {
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Input Area */}
       <div className="p-6 border-t border-slate-100 bg-white">
         <form onSubmit={handleSend} className="relative">
           <input
@@ -238,7 +231,7 @@ export default function ChatOps({ incidents }: ChatOpsProps) {
           </button>
         </form>
         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest text-center mt-3">
-          Press Enter to send • AI may generate inaccurate info
+          Press Enter to send · AI may generate inaccurate info
         </p>
       </div>
     </div>
