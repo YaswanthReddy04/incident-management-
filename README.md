@@ -19,11 +19,9 @@ View your app in AI Studio: https://ai.studio/apps/0c77348b-e9e1-4ccf-9d92-61230
    - Install the new backend function dependencies:
      `cd functions; npm install`
    - Deploy the secure server proxy key using Firebase secrets:
-     `firebase functions:secrets:set GEMINI_API_KEY`
-     Then paste your key when prompted.
-   - For a one-line PowerShell command instead, use:
-     `"AIzaSyCaOllw5GiVSnuEkfAhOkPfiyteCAjSEe0" | firebase functions:secrets:set GEMINI_API_KEY --format=text`
-   - This app now sends ChatOps requests to a server-side function, so it can work for everyone who opens the published site.
+     `
+    
+   
 3. Run the app:
    `npm run dev`
 
